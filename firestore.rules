@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function cfg() { return /databases/$(database)/documents/config/auth; }
+    function signedIn() { return request.auth != null && request.auth.token.email != null; }
+    function member() { return signedIn() && exists(cfg()) && request.auth.token.email in get(cfg()).data.emails; }
+    function admin()  { return signedIn() && exists(cfg()) && request.auth.token.email in get(cfg()).data.admins; }
+
+    // tên đăng nhập → địa chỉ đăng nhập (ai cũng đọc được để đăng nhập; chỉ quản trị sửa)
+    match /logins/{u} {
+      allow read: if true;
+      allow write: if admin();
+    }
+    // danh sách tài khoản và quyền
+    match /config/auth {
+      allow read: if member();
+      allow create: if signedIn() && request.auth.token.email in request.resource.data.admins;
+      allow update: if admin() && request.auth.token.email in request.resource.data.admins;
+      allow delete: if false;
+    }
+    // dữ liệu điểm danh: chỉ tài khoản đang có trong danh sách
+    match /{coll}/{id} {
+      allow read, write: if member() && coll in ['attendance', 'students', 'tkb', 'progress'];
+    }
+  }
+}
