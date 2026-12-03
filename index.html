@@ -638,6 +638,9 @@ ol.plist{list-style:none;margin:0;padding:0;overflow:clip;container-type:inline-
 .mstats .ns{--tone:#64748b;--tint:#eef2f7}
 .accp .wrap{max-width:820px;padding-block:calc(env(safe-area-inset-top,0px) + 10px) 56px;display:grid;gap:12px}
 .who .av{border:0;cursor:pointer;padding:0;font-family:inherit}
+.avwrap{position:relative;flex:0 0 auto;display:inline-grid}
+.aved{position:absolute;right:-6px;bottom:-6px;width:26px;height:26px;border-radius:50%;border:2px solid var(--surface);background:var(--surface-2);box-shadow:0 1px 4px rgba(15,23,42,.25);display:grid;place-items:center;font-size:13px;line-height:1;padding:0;cursor:pointer}
+.aved:hover,.aved[aria-expanded="true"]{background:var(--accent-soft)}
 .av.emo,.sav.emo{font-weight:400}
 .who .av.emo{font-size:26px}.sav.emo{font-size:18px}.titem .sav.emo{font-size:14px}
 .sav.mini{width:24px;height:24px;font-size:10px;vertical-align:middle;display:inline-grid;margin-right:4px}.sav.mini.emo{font-size:14px}
@@ -653,6 +656,7 @@ ol.plist{list-style:none;margin:0;padding:0;overflow:clip;container-type:inline-
 .avgrid button:hover{border-color:var(--faint)}
 .avgrid button[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 .avcolors{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:440px){.avcolors{gap:5px}.avcolors button{width:28px;height:28px}}
 .avcolors button{width:30px;height:30px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line);padding:0}
 .avcolors button[aria-checked="true"]{box-shadow:0 0 0 2px var(--accent)}
 .themeseg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
@@ -971,12 +975,12 @@ ol.plist{list-style:none;margin:0;padding:0;overflow:clip;container-type:inline-
 <div class="accp" id="accPage" hidden>
   <div class="wrap">
     <section class="card who">
-      <button type="button" class="av" id="accAv" title="Đổi ảnh đại diện" aria-label="Đổi ảnh đại diện"></button>
+      <span class="avwrap"><button type="button" class="av" id="accAv" title="Đổi ảnh đại diện" aria-label="Đổi ảnh đại diện"></button><button type="button" class="aved" id="avEdit" title="Chỉnh sửa ảnh đại diện" aria-label="Chỉnh sửa ảnh đại diện" aria-expanded="false" aria-controls="avPanel">🖌</button></span>
       <div><b id="accName"></b><small id="accUser"></small><small id="accPerm" style="display:block"></small></div>
       <button class="btn" id="logoutBtn"><svg class="i"><use href="#i-logout"/></svg>Đăng xuất</button>
     </section>
-    <section class="card panel" id="avPanel" aria-label="Ảnh đại diện">
-      <h3><svg class="i"><use href="#i-user"/></svg>Ảnh đại diện</h3>
+    <section class="card panel" id="avPanel" aria-label="Ảnh đại diện" hidden>
+      <h3><svg class="i"><use href="#i-user"/></svg>Ảnh đại diện<button type="button" class="icon close" id="avClose" title="Đóng" aria-label="Đóng"><svg class="i"><use href="#i-x"/></svg></button></h3>
       <div class="avpick">
         <div class="avprev"><span class="av big" id="avPrev"></span><small>Xem trước</small></div>
         <div class="avopts">
@@ -2576,7 +2580,9 @@ async function saveAv(v){ const me=AUTH.me; if(!me||!S.db) return; const prev=AV
   AVATARS={...AVATARS,[me.u]:data}; AV_DRAFT=null; refreshAvatars(); renderAvPick();
   try{ await S.db.collection('students').doc('av_'+me.u).set(data); $('avMsg').textContent='Đã lưu ảnh đại diện.'; }
   catch(e){ const a={...AVATARS}; if(prev) a[me.u]=prev; else delete a[me.u]; AVATARS=a; refreshAvatars(); $('avMsg').textContent='Chưa lưu được ('+(e?.code||'lỗi')+').'; } }
-$('accAv').onclick=()=>{ $('avPanel').scrollIntoView({behavior:'smooth',block:'start'}); };
+function toggleAv(open){ const p=$('avPanel'); open=open===undefined?p.hidden:open; p.hidden=!open; $('avEdit').setAttribute('aria-expanded',open);
+  if(open){ AV_DRAFT=null; renderAvPick(); p.scrollIntoView({behavior:'smooth',block:'nearest'}); } }
+$('avEdit').onclick=$('accAv').onclick=()=>toggleAv(); $('avClose').onclick=()=>toggleAv(false);
 
 // ---- Sao lưu / nhập dữ liệu (quản trị)
 (function(){
