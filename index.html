@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
-<style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}[hidden]{display:none!important}</style>
+<style>body{margin:0;font:14px system-ui,sans-serif}[hidden]{display:none!important}</style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -35,6 +35,9 @@
   const downloads={save:async({filename,data})=>{
     const mime=filename.endsWith('.xlsx')?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
               :filename.endsWith('.json')?'application/json':'application/octet-stream';
+    // inside the Android app: write straight into the phone's Download folder
+    if(window.AndroidApp&&AndroidApp.saveFile){ const u=b(data); let s=''; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));
+      const r=AndroidApp.saveFile(btoa(s),filename,mime); if(r!=='ok') throw Object.assign(new Error(r),{code:'save-failed'}); return {status:'saved'}; }
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([b(data)],{type:mime})); a.download=filename;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); return {status:'saved'};
   }};
@@ -46,7 +49,20 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2080%2072%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2274%22%20height%3D%2266%22%20rx%3D%2212%22%20fill%3D%22%23fff%22%20stroke%3D%22%230F172A%22%20stroke-width%3D%226%22/%3E%3Cline%20x1%3D%223%22%20y1%3D%2222%22%20x2%3D%2277%22%20y2%3D%2222%22%20stroke%3D%22%230F172A%22%20stroke-width%3D%226%22/%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2212.5%22%20r%3D%224%22%20fill%3D%22%23F97316%22/%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2212.5%22%20r%3D%224%22%20fill%3D%22%232563EB%22/%3E%3Ccircle%20cx%3D%2237%22%20cy%3D%2212.5%22%20r%3D%224%22%20fill%3D%22%230F172A%22/%3E%3Cpath%20d%3D%22M24%2045%20L35%2056%20L56%2033%22%20fill%3D%22none%22%20stroke%3D%22%232563EB%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
-<script>document.documentElement.classList.add("locked")</script>
+<script>document.documentElement.classList.add("locked");
+// light / dark: "auto" follows the device (the Android app passes ?sys=dark|light, since its web view can't see the system setting)
+(function(){
+  const K='ddic3.theme', sys=new URLSearchParams(location.search).get('sys'), mq=matchMedia('(prefers-color-scheme: dark)');
+  const get=()=>{ try{ return localStorage.getItem(K)||'auto'; }catch(e){ return 'auto'; } };
+  const dev=()=>sys==='dark'||sys==='light'?sys:(mq.matches?'dark':'light');
+  function apply(){ const m=get(), eff=m==='auto'?dev():m, r=document.documentElement;
+    r.dataset.theme=eff; r.style.colorScheme=eff;
+    const tc=document.querySelector('meta[name="theme-color"]'); if(tc) tc.content=eff==='dark'?'#0b1220':'#f2f6ff';
+    return {m,eff}; }
+  window.THEME={get,apply,dev,set(m){ try{ m==='auto'?localStorage.removeItem(K):localStorage.setItem(K,m); }catch(e){} return apply(); }};
+  apply(); try{ mq.addEventListener('change',()=>{ if(get()==='auto') apply(); window.renderTheme&&renderTheme(); }); }catch(e){}
+})();
+</script>
 <style>
 /* Layout: sticky register header (brand, month, day strip, class chips) → class card (title, stats meter, actions, search) → roster list → tools (Excel export) */
 :root{
@@ -571,6 +587,7 @@ html.locked body{padding:0!important;overflow:hidden}
   .login .scene{display:none}
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .login{background:linear-gradient(180deg,#1b2b44 0%,#22385a 58%,#2a4468 58.2%,#33507a 100%)}}
+:root[data-theme="dark"] .login{background:linear-gradient(180deg,#1b2b44 0%,#22385a 58%,#2a4468 58.2%,#33507a 100%)}
 /* ---- account page ---- */
 .pgcls .gn{margin-left:6px;font-size:11px;font-weight:700;color:var(--muted);background:var(--surface-2);border-radius:999px;padding:0 6px}
 .pgcls [aria-pressed="true"]{background:linear-gradient(135deg,#3b82f6,#2563eb);border-color:#2563eb;color:#fff}
@@ -620,6 +637,30 @@ ol.plist{list-style:none;margin:0;padding:0;overflow:clip;container-type:inline-
 .mstats .dg{--tone:#2563eb;--tint:#e3edff}
 .mstats .ns{--tone:#64748b;--tint:#eef2f7}
 .accp .wrap{max-width:820px;padding-block:calc(env(safe-area-inset-top,0px) + 10px) 56px;display:grid;gap:12px}
+.who .av{border:0;cursor:pointer;padding:0;font-family:inherit}
+.av.emo,.sav.emo{font-weight:400}
+.who .av.emo{font-size:26px}.sav.emo{font-size:18px}.titem .sav.emo{font-size:14px}
+.sav.mini{width:24px;height:24px;font-size:10px;vertical-align:middle;display:inline-grid;margin-right:4px}.sav.mini.emo{font-size:14px}
+.avpick{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.avprev{display:grid;justify-items:center;gap:4px;flex:0 0 auto}
+.avprev small{font-size:11.5px;color:var(--muted)}
+.av.big{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:26px;color:#fff;background:var(--accent);box-shadow:0 4px 14px rgba(15,23,42,.15)}
+.av.big.emo{font-size:40px}
+.avopts{flex:1 1 260px;display:grid;gap:10px;min-width:0}
+.avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px}
+.avgrid button{height:42px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:22px;line-height:1;display:grid;place-items:center;padding:0}
+.avgrid button.txt{font-size:13px;font-weight:700;color:var(--muted)}
+.avgrid button:hover{border-color:var(--faint)}
+.avgrid button[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.avcolors{display:flex;flex-wrap:wrap;gap:8px}
+.avcolors button{width:30px;height:30px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line);padding:0}
+.avcolors button[aria-checked="true"]{box-shadow:0 0 0 2px var(--accent)}
+.themeseg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.themeseg button{border:0;background:transparent;height:40px;border-radius:9px;font-weight:600;font-size:13.5px;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.themeseg button:hover:not([aria-checked="true"]){color:var(--fg);background:var(--surface)}
+.themeseg button[aria-checked="true"]{background:var(--surface);color:var(--accent-ink);box-shadow:0 1px 3px rgba(15,23,42,.12),inset 0 0 0 1px var(--accent)}
+@media (max-width:440px){.themeseg button{font-size:12.5px;gap:5px}.themeseg svg.i{width:16px;height:16px}}
+:root[data-theme="light"]{color-scheme:light}
 .who{display:flex;align-items:center;gap:14px;padding:16px}
 .who .av{width:48px;height:48px;border-radius:50%;background:var(--accent);color:var(--onaccent);display:grid;place-items:center;font-weight:700;font-size:18px;flex:0 0 auto}
 .who b{display:block;font-size:17px}
@@ -712,6 +753,9 @@ ol.plist{list-style:none;margin:0;padding:0;overflow:clip;container-type:inline-
   <symbol id="i-p" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 16V8h2.5a2.5 2.5 0 0 1 0 5H10"/></symbol>
   <symbol id="i-k" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 8v8M15 8l-5 4 5 4"/></symbol>
   <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M16 10l-2 2 2 2"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-device" viewBox="0 0 24 24"><rect x="3" y="4" width="13" height="10" rx="1.5"/><path d="M7 18h5"/><rect x="16" y="9" width="5" height="11" rx="1.2"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 6c6.5 0 10 6 10 6a17 17 0 0 1-3.2 3.9M6.6 6.6A17 17 0 0 0 2 12s3.5 6 10 6a9.7 9.7 0 0 0 4.4-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
@@ -927,9 +971,29 @@ ol.plist{list-style:none;margin:0;padding:0;overflow:clip;container-type:inline-
 <div class="accp" id="accPage" hidden>
   <div class="wrap">
     <section class="card who">
-      <div class="av" id="accAv" aria-hidden="true"></div>
+      <button type="button" class="av" id="accAv" title="Đổi ảnh đại diện" aria-label="Đổi ảnh đại diện"></button>
       <div><b id="accName"></b><small id="accUser"></small><small id="accPerm" style="display:block"></small></div>
       <button class="btn" id="logoutBtn"><svg class="i"><use href="#i-logout"/></svg>Đăng xuất</button>
+    </section>
+    <section class="card panel" id="avPanel" aria-label="Ảnh đại diện">
+      <h3><svg class="i"><use href="#i-user"/></svg>Ảnh đại diện</h3>
+      <div class="avpick">
+        <div class="avprev"><span class="av big" id="avPrev"></span><small>Xem trước</small></div>
+        <div class="avopts">
+          <div class="avgrid" id="avIcons" role="radiogroup" aria-label="Biểu tượng"></div>
+          <div class="avcolors" id="avColors" role="radiogroup" aria-label="Màu nền"></div>
+        </div>
+      </div>
+      <p class="legend" id="avMsg">Chọn biểu tượng và màu nền. Ảnh đại diện hiện ở thanh bên và đồng bộ trên mọi máy.</p>
+    </section>
+    <section class="card panel" aria-label="Giao diện">
+      <h3><svg class="i"><use href="#i-sun"/></svg>Giao diện sáng / tối</h3>
+      <div class="themeseg" id="themeSeg" role="radiogroup" aria-label="Chế độ giao diện">
+        <button type="button" role="radio" data-t="auto"><svg class="i"><use href="#i-device"/></svg>Theo thiết bị</button>
+        <button type="button" role="radio" data-t="light"><svg class="i"><use href="#i-sun"/></svg>Sáng</button>
+        <button type="button" role="radio" data-t="dark"><svg class="i"><use href="#i-moon"/></svg>Tối</button>
+      </div>
+      <p class="legend" id="themeMsg"></p>
     </section>
     <section class="card panel">
       <h3><svg class="i"><use href="#i-lock"/></svg>Đổi mật khẩu</h3>
@@ -1024,6 +1088,7 @@ const cdHtml=k=>`<span class="cd" data-until="${DL[k]||0}">${Math.max(1,Math.cei
 setInterval(()=>document.querySelectorAll('.cd[data-until]').forEach(e=>{ const s=Math.ceil((+e.dataset.until-Date.now())/1000); if(s>0&&e.textContent!==s+'s') e.textContent=s+'s'; }),150);
 const givenKey = n=>{const w=n.trim().split(/\s+/);return w[w.length-1]+' '+n;};
 const cmpName = (a,b)=>givenKey(a).localeCompare(givenKey(b),'vi');
+let AVATARS = {}; // students/av_<user>: icon avatars of the accounts
 let CHANGES = {}; // students collection: b<stt> = removed base student, n… = added student
 let GRADE_ALLOW=null, ALL_GRADES=[]; // null = every grade (admin / no login)
 const gradeNo=c=>(String(c).match(/^\d+/)||[''])[0];
@@ -1342,7 +1407,7 @@ async function restoreStudent(id){
 }
 function subscribeStudents(){
   S.db.collection('students').onSnapshot(snap=>{
-    const c={}; snap.docs.forEach(d=>{c[d.id]=d.data();}); CHANGES=c; onRosterChange();
+    const c={}, av={}; snap.docs.forEach(d=>{ const v=d.data(); if(v&&v.kind==='avatar'){ if(v.u) av[v.u]=v; } else c[d.id]=v; }); CHANGES=c; AVATARS=av; onRosterChange(); refreshAvatars();
   }, e=>notice('Không tải được danh sách học sinh đã thay đổi ('+e.code+').',true));
 }
 $('editBtn').onclick=()=>{S.edit=!S.edit; S.confirmDel=null; renderRoster(); renderManage(); if(S.edit) $('nCls').value=S.cls;};
@@ -1609,7 +1674,7 @@ function unlock(){ document.documentElement.classList.remove('locked'); $('login
 // initials of the full name: first letter of the family name + of the given name (Phạm Quốc Bảo → PB)
 const initials=n=>{ const w=String(n||'').trim().split(/\s+/).filter(Boolean); if(!w.length) return '?'; const f=s=>s.charAt(0).toUpperCase(); return w.length>1?f(w[0])+f(w[w.length-1]):f(w[0]); };
 function fillMe(){ const me=AUTH.me; if(!me) return; const ini=initials(me.name);
-  $('sAv').textContent=$('tAv').textContent=ini; $('sName').textContent=me.name; $('sUser').textContent=me.u; $('sAcc').title=me.name+' · Tài khoản'; }
+  paintAv($('sAv'),me); paintAv($('tAv'),me); $('sName').textContent=me.name; $('sUser').textContent=me.u; $('sAcc').title=me.name+' · Tài khoản'; }
 function hidePw(){ $('lgPass').type=$('lgPass2').type='password'; $('lgEye').innerHTML='<svg class="i"><use href="#i-eyeoff"/></svg>'; $('lgEye').setAttribute('aria-label','Hiện mật khẩu'); }
 function lock(){ hidePw(); document.documentElement.classList.add('locked'); $('login').hidden=false; }
 function setLoginMode(mode){
@@ -1677,14 +1742,14 @@ function focusLogin(){ const u=$('lgUser').value; (u?$('lgPass'):$('lgUser')).fo
 function logout(){ const u=AUTH.me?.u||lastUser(); hideAllPw(); FB.auth.signOut().catch(()=>{}); AUTH.me=null; GRADE_ALLOW=null; showPage('attend'); setLoginMode('login'); $('lgUser').value=u; $('lgPass').value=''; lock(); focusLogin(); AUTH.done=()=>{}; }
 function renderAcc(){
   const me=AUTH.me; if(!me) return;
-  $('accAv').textContent=initials(me.name);
+  paintAv($('accAv'),me); renderAvPick();
   $('accName').textContent=me.name; $('accUser').textContent='Tên đăng nhập: '+me.u; $('accPerm').textContent='Quyền: '+permText(me);
   const admin=isAdmin(me); $('accAdmin').hidden=!admin; $('fbData').hidden=!admin; if(!admin) return;
   // grade chips in the "add account" form (default: every grade)
   if(!$('acPerm').childElementCount) $('acPerm').innerHTML='<span class="lbl">Quyền:</span>'+ALL_GRADES.map(g=>`<label class="chip"><input type="checkbox" value="${g}" checked> Khối ${g}</label>`).join('')+'<label class="chip adm"><input type="checkbox" value="admin"> Quản trị</label>';
   const ul=$('accList'); ul.innerHTML='';
   (AUTH.users||[]).forEach(x=>{ const li=document.createElement('li'); const isMe=x.u===me.u; const conf=AUTH.confirm===x.u; const xa=isAdmin(x), gs=gradesOf(x);
-    li.innerHTML=`<span><b>${esc(x.name)}</b> <span class="u">${esc(x.u)}</span> <span class="role${xa?'':' t'}">${xa?'Quản trị':'Giáo viên'}</span> ${isMe?'<span class="me">Bạn</span>':''}</span><span class="acts">${isMe?'':`<button class="btn rp">Đặt lại mật khẩu</button><button class="del${conf?' confirm':''}">${conf?'Xác nhận '+cdHtml('a'+x.u):'Xóa'}</button>`}</span>`;
+    li.innerHTML=`<span><span class="sav mini" data-av="${esc(x.u)}" aria-hidden="true"></span><b>${esc(x.name)}</b> <span class="u">${esc(x.u)}</span> <span class="role${xa?'':' t'}">${xa?'Quản trị':'Giáo viên'}</span> ${isMe?'<span class="me">Bạn</span>':''}</span><span class="acts">${isMe?'':`<button class="btn rp">Đặt lại mật khẩu</button><button class="del${conf?' confirm':''}">${conf?'Xác nhận '+cdHtml('a'+x.u):'Xóa'}</button>`}</span>`;
     // permission chips (saved on change); an admin cannot take away their own admin right
     const perm=document.createElement('div'); perm.className='perm';
     perm.innerHTML='<span class="lbl">Quyền:</span>'+ALL_GRADES.map(g=>`<label class="chip"><input type="checkbox" value="${g}"${xa||!gs||gs.includes(g)?' checked':''}${xa?' disabled':''}> Khối ${g}</label>`).join('')
@@ -2478,6 +2543,40 @@ renderAll();
   $('tkbToggle').hidden=false;
   subscribeStudents(); subscribeTkb(); subscribeProgress(); subscribeMonth(); subscribeDay(); renderAll(); renderManage();
 })();
+
+// ---- Giao diện sáng / tối (lưu riêng trên từng máy)
+function renderTheme(){ const st=THEME.apply();
+  document.querySelectorAll('#themeSeg button').forEach(b=>b.setAttribute('aria-checked',b.dataset.t===st.m));
+  $('themeMsg').textContent=st.m==='auto'?`Đang theo thiết bị: ${st.eff==='dark'?'tối':'sáng'}. Đổi chế độ sáng/tối của máy thì trang đổi theo.`
+    :`Luôn dùng giao diện ${st.m==='dark'?'tối':'sáng'} trên máy này.`; }
+document.querySelectorAll('#themeSeg button').forEach(b=>b.onclick=()=>{ THEME.set(b.dataset.t); renderTheme(); });
+renderTheme();
+
+// ---- Ảnh đại diện bằng biểu tượng (lưu trong students/av_<tên đăng nhập>, đồng bộ mọi máy)
+const AV_ICONS=['🦉','🐱','🐶','🐼','🦊','🐯','🐨','🐰','🐧','🐢','🐬','🦋','🌻','🌸','🍀','⭐','☀️','🌙','🎓','📚','✏️','💻','🎨','⚽','🎵','🚀','☕'];
+const AV_COLORS=['#2563eb','#0891b2','#16a34a','#ca8a04','#ea580c','#dc2626','#db2777','#7c3aed','#475569'];
+function avOf(u){ return AVATARS[u]||{}; }
+function paintAv(el,user){ if(!el||!user) return; const a=avOf(user.u);
+  el.textContent=a.icon||initials(user.name); el.classList.toggle('emo',!!a.icon);
+  el.style.background=a.color||''; if(a.color) el.style.color='#fff'; else el.style.color=''; }
+function refreshAvatars(){ if(!AUTH.me) return; const me=AUTH.me; paintAv($('sAv'),me); paintAv($('tAv'),me); paintAv($('accAv'),me);
+  document.querySelectorAll('.sav.mini[data-av]').forEach(el=>{ const x=(AUTH.users||[]).find(y=>y.u===el.dataset.av); if(x) paintAv(el,x); });
+  if(!$('accPage').hidden) renderAvPick(); }
+let AV_DRAFT=null;
+function renderAvPick(){ const me=AUTH.me; if(!me) return; const a=AV_DRAFT||avOf(me.u);
+  paintAv($('avPrev'),me); const pv=$('avPrev'); pv.textContent=a.icon||initials(me.name); pv.classList.toggle('emo',!!a.icon); pv.style.background=a.color||'';
+  const g=$('avIcons'); g.innerHTML=`<button type="button" role="radio" class="txt" data-i="" title="Chữ viết tắt" aria-checked="${!a.icon}">${esc(initials(me.name))}</button>`
+    +AV_ICONS.map(ic=>`<button type="button" role="radio" data-i="${ic}" aria-checked="${a.icon===ic}">${ic}</button>`).join('');
+  const c=$('avColors'); c.innerHTML=AV_COLORS.map(col=>`<button type="button" role="radio" data-c="${col}" style="background:${col}" title="Màu nền" aria-label="Màu ${col}" aria-checked="${(a.color||AV_COLORS[0])===col}"></button>`).join('');
+  g.querySelectorAll('button').forEach(b=>b.onclick=()=>saveAv({icon:b.dataset.i,color:a.color||AV_COLORS[0]}));
+  c.querySelectorAll('button').forEach(b=>b.onclick=()=>saveAv({icon:a.icon||'',color:b.dataset.c}));
+  document.querySelectorAll('.sav.mini[data-av]').forEach(el=>{ const x=(AUTH.users||[]).find(y=>y.u===el.dataset.av); if(x) paintAv(el,x); }); }
+async function saveAv(v){ const me=AUTH.me; if(!me||!S.db) return; const prev=AVATARS[me.u];
+  const data={kind:'avatar',u:me.u,icon:v.icon||'',color:v.color||AV_COLORS[0],at:Date.now()};
+  AVATARS={...AVATARS,[me.u]:data}; AV_DRAFT=null; refreshAvatars(); renderAvPick();
+  try{ await S.db.collection('students').doc('av_'+me.u).set(data); $('avMsg').textContent='Đã lưu ảnh đại diện.'; }
+  catch(e){ const a={...AVATARS}; if(prev) a[me.u]=prev; else delete a[me.u]; AVATARS=a; refreshAvatars(); $('avMsg').textContent='Chưa lưu được ('+(e?.code||'lỗi')+').'; } }
+$('accAv').onclick=()=>{ $('avPanel').scrollIntoView({behavior:'smooth',block:'start'}); };
 
 // ---- Sao lưu / nhập dữ liệu (quản trị)
 (function(){
