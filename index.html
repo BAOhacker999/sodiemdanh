@@ -965,8 +965,10 @@ header{z-index:5}
 /* bold oversized type */
 header h1{font-size:24px;font-style:italic}
 @media (max-width:520px){header h1{font-size:17px}header .mark{display:none}}
-#clsTitle .cn{font-size:clamp(40px,6.2vw,82px);line-height:1.15;padding-top:.06em;letter-spacing:-.01em;color:var(--fg)}
-#clsTitle .cn em{font-style:inherit;color:var(--accent);padding-right:.08em}
+#clsTitle .cn{font-size:clamp(40px,6.2vw,82px);line-height:1.15;padding:.06em .22em 0 .06em;letter-spacing:-.01em;color:var(--fg)}
+#clsTitle .cn em{font-style:inherit;color:var(--accent)}
+#clsTitle .pill{position:relative;z-index:1}
+@media (max-width:899px){body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}}
 .st b{font-size:clamp(34px,4.4vw,56px);font-family:var(--head);line-height:1.1}
 .mgrhead h2{font-size:clamp(30px,4.6vw,58px)!important;line-height:1.12;padding-top:.06em}
 .mstats b{font-size:clamp(26px,3vw,40px)}
