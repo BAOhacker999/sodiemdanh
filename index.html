@@ -965,9 +965,10 @@ header{z-index:5}
 /* bold oversized type */
 header h1{font-size:24px;font-style:italic}
 @media (max-width:520px){header h1{font-size:17px}header .mark{display:none}}
-#clsTitle .cn{font-size:clamp(40px,6.2vw,82px);line-height:.9;letter-spacing:-.01em;background:linear-gradient(100deg,var(--fg) 0 55%,var(--accent) 55%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.st b{font-size:clamp(34px,4.4vw,56px);font-family:var(--head);line-height:1}
-.mgrhead h2{font-size:clamp(30px,4.6vw,58px)!important;line-height:.95}
+#clsTitle .cn{font-size:clamp(40px,6.2vw,82px);line-height:1.15;padding-top:.06em;letter-spacing:-.01em;color:var(--fg)}
+#clsTitle .cn em{font-style:inherit;color:var(--accent);padding-right:.08em}
+.st b{font-size:clamp(34px,4.4vw,56px);font-family:var(--head);line-height:1.1}
+.mgrhead h2{font-size:clamp(30px,4.6vw,58px)!important;line-height:1.12;padding-top:.06em}
 .mstats b{font-size:clamp(26px,3vw,40px)}
 .pcard .pct{font-size:clamp(22px,2.6vw,32px)}
 .who b{font-size:clamp(24px,3vw,36px);font-style:italic}
@@ -1542,7 +1543,7 @@ function renderRoster(){
   const list=byClass[S.cls]||[];
   $('dayLabel').textContent = fmtDate(S.date);
   const lt=lessonText(S.cls,S.date);
-  $('clsTitle').innerHTML = S.cls?`<span class="cn">Lớp ${esc(S.cls)}</span><span class="pill${lt?'':' off'}"><svg class="i sm"><use href="#i-clock"/></svg>${lt?esc(lt):'Không có tiết IC3'}</span><span class="pill muted"><svg class="i sm"><use href="#i-users"/></svg>${list.length} học sinh</span>`:'<span class="cn">Không có lớp</span>';
+  $('clsTitle').innerHTML = S.cls?`<span class="cn">Lớp <em>${esc(S.cls)}</em></span><span class="pill${lt?'':' off'}"><svg class="i sm"><use href="#i-clock"/></svg>${lt?esc(lt):'Không có tiết IC3'}</span><span class="pill muted"><svg class="i sm"><use href="#i-users"/></svg>${list.length} học sinh</span>`:'<span class="cn">Không có lớp</span>';
   const p=list.filter(r=>mk[r[0]]).length, k=0;
   const c=list.length-p-k, tot=list.length||1;
   const absent=list.map((r,i)=>[r,i]).filter(([r])=>mk[r[0]]);
