@@ -63,6 +63,74 @@
   apply(); try{ mq.addEventListener('change',()=>{ if(get()==='auto') apply(); window.renderTheme&&renderTheme(); }); }catch(e){}
 })();
 </script>
+<script>
+// ---- IC3 squad: original characters drawn from parts
+(function(){
+const SK=['#ffe2cc','#f6caa8','#e9b48e'];
+const HAIR={
+ spike:{b:'M52 104L42 62L62 72L56 30L82 52L90 12L108 44L126 14L130 52L154 30L146 70L162 62L150 106Q100 74 52 104Z',f:'M58 88L64 58L74 76L82 50L92 74L102 46L110 74L120 50L126 76L136 56L142 90Q142 48 100 42Q58 48 58 88Z'},
+ long:{b:'M54 82Q46 176 70 200L130 200Q156 176 146 82Q140 38 100 38Q60 38 54 82Z',f:'M58 92Q58 44 100 40Q144 44 142 98L132 70L118 86L110 62L94 82L84 60L70 84Z'},
+ swept:{b:'M52 100Q46 36 106 34Q160 40 150 104L142 80Z',f:'M58 92Q70 36 156 50L140 62L148 80L124 70L112 84L100 66L84 82L74 70Z'},
+ pony:{b:'M54 96Q50 40 100 38Q150 40 146 96ZM140 66Q196 84 176 184Q164 126 138 104Z',f:'M58 90Q64 44 104 42Q140 46 142 84L128 68L116 80L106 60L92 78L80 62L68 82Z'},
+ hood:{b:'M42 132Q36 26 100 24Q164 26 158 132Z',f:'M42 132Q36 26 100 24Q164 26 158 132L150 150Q146 70 100 66Q54 70 50 150Z'},
+ bob:{b:'M52 124Q44 42 100 38Q156 42 148 124Q140 132 134 124L136 92Q100 72 64 92L66 124Q60 132 52 124Z',f:'M60 88Q62 44 100 42Q138 44 140 88L130 74L120 88L110 72L100 88L90 72L80 88L70 74Z'},
+ twin:{b:'M54 96Q50 40 100 38Q150 40 146 96ZM54 74Q14 112 30 196Q42 140 62 108ZM146 74Q186 112 170 196Q158 140 138 108Z',f:'M60 88Q62 44 100 42Q138 44 140 88L128 70L116 86L100 64L84 86L72 70Z'},
+ short:{b:'M54 96Q50 40 100 36Q150 40 146 96Z',f:'M58 86L66 60L76 72L86 52L98 70L110 50L120 70L132 56L142 86Q138 44 100 40Q62 44 58 86Z'}};
+const PROP={
+ shield:'<path d="M150 10l40 14v34c0 26-18 44-40 54-22-10-40-28-40-54V24z" fill="#0d0e12" stroke="#ff2a3a" stroke-width="5"/><path d="M156 26l-20 36h14l-6 30 24-40h-14z" fill="#ffd21f"/>',
+ grid:'<g transform="rotate(-12 160 50)"><rect x="118" y="8" width="84" height="74" rx="4" fill="#0d33b8" stroke="#9db8ff" stroke-width="3"/><path d="M118 30h84M118 52h84M146 8v74M174 8v74" stroke="#9db8ff" stroke-width="2"/><rect x="146" y="30" width="28" height="22" fill="#ffd21f"/></g>',
+ sword:'<path d="M200 0L96 104" stroke="#e8ecf5" stroke-width="10" stroke-linecap="round"/><path d="M200 0L96 104" stroke="#4d7dff" stroke-width="3"/><path d="M104 84l18 18" stroke="#ffd21f" stroke-width="10" stroke-linecap="round"/>',
+ clock:'<circle cx="160" cy="46" r="38" fill="#fff" stroke="#e10f1f" stroke-width="7"/><path d="M160 22v24l16 12" stroke="#0d0e12" stroke-width="6" fill="none" stroke-linecap="round"/>',
+ cloud:'<path d="M190 70a22 22 0 0 0-8-42 30 30 0 0 0-56 6 20 20 0 0 0 4 36z" fill="#fff" stroke="#4d7dff" stroke-width="5"/><path d="M158 44v30M148 64l10 10 10-10" stroke="#1747e6" stroke-width="5" fill="none" stroke-linecap="round"/>',
+ lock:'<rect x="126" y="40" width="64" height="52" rx="8" fill="#ffd21f" stroke="#0d0e12" stroke-width="5"/><path d="M140 40V28a18 18 0 0 1 36 0v12" stroke="#0d0e12" stroke-width="7" fill="none"/><circle cx="158" cy="64" r="7" fill="#0d0e12"/>',
+ code:'<path d="M140 20l-24 30 24 30M176 20l24 30-24 30M166 14l-18 72" stroke="#29e08a" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+ doc:'<g transform="rotate(10 160 50)"><path d="M126 6h48l20 20v70h-68z" fill="#fff" stroke="#1747e6" stroke-width="5"/><path d="M138 40h44M138 56h44M138 72h30" stroke="#1747e6" stroke-width="5" stroke-linecap="round"/></g>',
+ slide:'<g transform="rotate(-8 160 50)"><rect x="114" y="14" width="88" height="62" rx="5" fill="#ff7a2f" stroke="#0d0e12" stroke-width="5"/><path d="M128 64l18-22 14 14 12-10 16 18z" fill="#fff"/><path d="M158 76v18M144 98h28" stroke="#0d0e12" stroke-width="5"/></g>',
+ globe:'<circle cx="160" cy="48" r="40" fill="#1747e6" stroke="#9db8ff" stroke-width="5"/><path d="M120 48h80M160 8c-24 26-24 54 0 80M160 8c24 26 24 54 0 80" stroke="#9db8ff" stroke-width="4" fill="none"/>',
+ bug:'<circle cx="160" cy="50" r="26" fill="#29e08a" stroke="#0d0e12" stroke-width="5"/><path d="M134 34l-14-10M186 34l14-10M134 66l-14 10M186 66l14 10M130 50h-16M190 50h16" stroke="#0d0e12" stroke-width="5" stroke-linecap="round"/><path d="M146 40l28 20M174 40l-28 20" stroke="#e10f1f" stroke-width="6" stroke-linecap="round"/>',
+ star:'<path d="M160 6l12 28 30 3-23 20 7 30-26-16-26 16 7-30-23-20 30-3z" fill="#ffd21f" stroke="#0d0e12" stroke-width="4" stroke-linejoin="round"/>'};
+const SQ=[
+ {n:'Lôi Vương Bảo',r:'Thủ lĩnh điểm danh',c:'#e10f1f',h:'spike',hc:'#16080c',hl:'#ff2a3a',e:'#ffd21f',sk:0,o:'#0d0e12',p:'shield',x:'band',q:'Không ai vắng mặt trong trận này!',d:'Một cú chạm đánh dấu cả lớp. Khiên sấm sét lưu dữ liệu ngay khi tay vừa rời màn hình.',s:[98,90,85]},
+ {n:'Hàn Băng Lam',r:'Pháp sư Excel',c:'#1747e6',h:'long',hc:'#cfe2ff',hl:'#ffffff',e:'#4d7dff',sk:0,o:'#0d33b8',p:'grid',x:'',q:'Mọi con số đều nghe lệnh ta.',d:'Triệu hồi bảng tính theo ngày, tuần, tháng. Chữ Times New Roman, in A4 không lệch một ô.',s:[80,99,88]},
+ {n:'Kiếm Tiến',r:'Kiếm sĩ tiến độ',c:'#d9a400',h:'swept',hc:'#ffcc00',hl:'#fff2a0',e:'#e10f1f',sk:1,o:'#1a1b22',p:'sword',x:'scar',q:'Mỗi bài học là một bậc thang.',d:'Chém xuyên 36 bài IC3, đo từng phần trăm tiến bộ của mỗi học viên.',s:[92,70,95]},
+ {n:'Hỏa Vy',r:'Chiến binh thời khóa biểu',c:'#ff5a1f',h:'pony',hc:'#c4000f',hl:'#ff7a2f',e:'#ffd21f',sk:0,o:'#3a0d10',p:'clock',x:'',q:'Tiết nào, lớp nào, ta đều biết trước.',d:'Đọc thời khóa biểu trong nháy mắt, xếp lớp theo buổi và tiết trước khi chuông reo.',s:[88,84,80]},
+ {n:'Phong Khải',r:'Hiệp sĩ đồng bộ',c:'#2e63ff',h:'short',hc:'#f2f4ff',hl:'#ffffff',e:'#29e08a',sk:1,o:'#0f1a3d',p:'cloud',x:'',q:'Điện thoại hay máy tính, chỉ một sổ.',d:'Cưỡi mây đưa dữ liệu đi khắp mọi thiết bị. Mất mạng cũng không mất một dấu tích.',s:[75,90,97]},
+ {n:'Ảnh Nguyệt',r:'Sát thủ bảo mật',c:'#5b2bd6',h:'hood',hc:'#1b1530',hl:'#5b2bd6',e:'#ff2a3a',sk:2,o:'#120d22',p:'lock',x:'mask',q:'Không mật khẩu, không qua cửa.',d:'Ẩn trong bóng tối, chặn mọi kẻ lạ muốn đọc danh sách học sinh.',s:[96,65,90]},
+ {n:'Tinh Long',r:'Thần code',c:'#0f9d58',h:'short',hc:'#0d0e12',hl:'#29e08a',e:'#29e08a',sk:1,o:'#0b2a1c',p:'code',x:'glasses',q:'Một dòng lệnh, ngàn việc xong.',d:'Viết thuật toán nhanh hơn tiếng gõ phím, dạy máy tính làm thay việc lặp lại.',s:[70,98,82]},
+ {n:'Sấm Linh',r:'Xạ thủ Word',c:'#1747e6',h:'bob',hc:'#0d1f5c',hl:'#4d7dff',e:'#ffd21f',sk:0,o:'#e8ecf5',p:'doc',x:'',q:'Căn lề chuẩn, bắn trúng từng dấu chấm.',d:'Soạn thảo văn bản như bắn tên, đoạn nào cũng thẳng hàng, chính tả không sai.',s:[82,88,78]},
+ {n:'Thiết Quân',r:'Giáp sĩ trình chiếu',c:'#ff7a2f',h:'spike',hc:'#3a2210',hl:'#ff7a2f',e:'#4d7dff',sk:2,o:'#2a1408',p:'slide',x:'band',q:'Lên sân khấu là phải bùng nổ!',d:'Dựng slide như dựng chiến trường: hình to, chữ gọn, hiệu ứng vừa đủ.',s:[90,76,84]},
+ {n:'Lam Phượng',r:'Tiên tri Internet',c:'#2e63ff',h:'twin',hc:'#1747e6',hl:'#9db8ff',e:'#ff2a3a',sk:0,o:'#e8ecf5',p:'globe',x:'',q:'Tìm đúng nguồn, tránh tin giả.',d:'Nhìn xuyên mạng lưới, biết trang nào an toàn, thông tin nào đáng tin.',s:[78,92,86]},
+ {n:'Hắc Hổ',r:'Thợ săn virus',c:'#0d0e12',h:'swept',hc:'#0d0e12',hl:'#e10f1f',e:'#ffd21f',sk:2,o:'#e10f1f',p:'bug',x:'scar',q:'Virus nào lọt vào, ta xé xác.',d:'Tuần tra máy tính phòng học, diệt mã độc trước khi nó kịp lây lan.',s:[99,72,80]},
+ {n:'Bạch Hạ',r:'Trợ giảng AI',c:'#ffcc00',h:'long',hc:'#fff8dc',hl:'#ffffff',e:'#1747e6',sk:0,o:'#f2f4ff',p:'star',x:'',q:'Hỏi gì cũng có lời đáp.',d:'Giải thích bài khó bằng lời dễ hiểu, gợi ý chứ không làm hộ.',s:[68,95,90]}];
+function face(c,vb){ const sk=SK[c.sk], sh='#0000', L='#1a1020';
+ const eyeL='M70 98L92 92L90 106Q80 108 72 104Z', eyeR='M130 98L108 92L110 106Q120 108 128 104Z';
+ const x={band:`<path d="M58 78Q100 62 142 78L142 88Q100 72 58 88Z" fill="${c.c}" stroke="${L}" stroke-width="2"/><path d="M142 80l20 10-18 4" fill="${c.c}" stroke="${L}" stroke-width="2"/>`,
+  scar:'<path d="M118 108l10 14" stroke="#c0392b" stroke-width="2.5" stroke-linecap="round"/>',
+  glasses:`<g fill="none" stroke="${L}" stroke-width="3"><rect x="68" y="92" width="26" height="16" rx="4"/><rect x="106" y="92" width="26" height="16" rx="4"/><path d="M94 98h12"/></g>`,
+  mask:`<path d="M66 112Q100 104 134 112L130 132Q100 146 70 132Z" fill="#0d0e12" stroke="${L}" stroke-width="2"/>`}[c.x]||'';
+ return `<svg viewBox="${vb||'0 0 200 240'}" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+  <g opacity=".95">${PROP[c.p]}</g>
+  <path d="${HAIR[c.h].b}" fill="${c.hc}" stroke="${L}" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="88" y="126" width="24" height="48" fill="${sk}" stroke="${L}" stroke-width="2.5"/>
+  <path d="M30 240Q36 178 100 166Q164 178 170 240Z" fill="${c.o}" stroke="${L}" stroke-width="2.5"/>
+  <path d="M82 168L100 200L118 168" fill="${sk}" stroke="${L}" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M70 174L100 214L130 174" fill="none" stroke="${c.c}" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M60 92Q60 52 100 50Q140 52 140 92Q140 124 100 142Q60 124 60 92Z" fill="${sk}" stroke="${L}" stroke-width="2.5"/>
+  <path d="${eyeL}" fill="#fff" stroke="${L}" stroke-width="2"/><path d="${eyeR}" fill="#fff" stroke="${L}" stroke-width="2"/>
+  <ellipse cx="83" cy="99" rx="5.5" ry="6.5" fill="${c.e}"/><ellipse cx="117" cy="99" rx="5.5" ry="6.5" fill="${c.e}"/>
+  <ellipse cx="83" cy="100" rx="2.4" ry="3.6" fill="#0d0e12"/><ellipse cx="117" cy="100" rx="2.4" ry="3.6" fill="#0d0e12"/>
+  <circle cx="85" cy="96" r="1.8" fill="#fff"/><circle cx="119" cy="96" r="1.8" fill="#fff"/>
+  <path d="M66 88L92 84L93 89L68 93Z" fill="${L}"/><path d="M134 88L108 84L107 89L132 93Z" fill="${L}"/>
+  <path d="M100 108L97 116L102 116" fill="none" stroke="${L}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M92 126Q101 129 110 123" fill="none" stroke="${L}" stroke-width="2.5" stroke-linecap="round"/>
+  ${x}
+  <path d="${HAIR[c.h].f}" fill="${c.hc}" stroke="${L}" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M74 60Q88 52 104 56" fill="none" stroke="${c.hl}" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+ </svg>`; }
+
+window.IC3CH={SQ,face,get:i=>SQ[((i%SQ.length)+SQ.length)%SQ.length]};
+})();
+</script>
 <style>
 /* Layout: sticky register header (brand, month, day strip, class chips) → class card (title, stats meter, actions, search) → roster list → tools (Excel export) */
 :root{
@@ -874,8 +942,9 @@ body{background:var(--sky) fixed}
   font-size:clamp(90px,17vw,300px);line-height:.85;color:transparent;-webkit-text-stroke:2px rgba(17,18,22,.13);letter-spacing:-.01em}
 :root[data-theme="dark"] .bigword{-webkit-text-stroke:2px rgba(255,255,255,.08)}
 @media(min-width:900px){.bigword{left:calc(var(--sw) - 1vw)}}
-header,main,.mgr,.accp,.side,.tabbar{position:relative;z-index:1}
-.side,.tabbar{position:fixed}
+main,.mgr,.accp{position:relative;z-index:1}
+header{z-index:5}
+.side,.tabbar{position:fixed;z-index:30}
 .mgr .wrap,.accp .wrap{position:relative;z-index:1}
 /* glass panels (thin bright edge + soft glow, keeping a red edge accent) */
 .hcard,.card,.mstats>div,.pcard,ol.roster,ol.mlist,ol.plist{background:var(--glass)!important;backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);
@@ -914,6 +983,24 @@ header h1{font-size:24px;font-style:italic}
 @keyframes hover3d{50%{transform:translateZ(60px) translateY(-8px) rotateY(18deg)}}
 @media (prefers-reduced-motion:reduce){.stage3d .floor,.stage3d .obj,.emb3d{animation:none!important}}
 @media (max-width:600px){.stage3d .obj{display:none}}
+/* ---- squad characters in the app */
+.chav{overflow:hidden;padding:0!important}.chav svg{width:100%;height:100%;display:block}
+.avgrid button.chb{padding:0;overflow:hidden;background:var(--c)!important}.avgrid button.chb svg{width:100%;height:100%;display:block}
+.mascot svg.chp{width:62px;height:62px;border-radius:50%;border:2px solid var(--accent);background:var(--cc,#e10f1f);animation:none;filter:none;box-shadow:0 0 14px -2px var(--cc,#e10f1f)}
+.mascot .bubble b{display:block;color:#fff;font-size:12px}
+body.collapsed .mascot svg.chp{width:44px;height:44px}
+.pagechar{position:fixed;right:-10px;bottom:-6px;z-index:0;width:min(30vw,330px);aspect-ratio:200/240;pointer-events:none;opacity:.95;filter:drop-shadow(0 20px 30px rgba(0,0,0,.35));transition:opacity .4s,transform .5s}
+.pagechar svg{width:100%;height:100%}
+.pagechar .tag{position:absolute;left:8%;top:6%;transform:rotate(-6deg);background:var(--yel);color:#0d0e12;font:700 13px var(--head);text-transform:uppercase;letter-spacing:.05em;padding:4px 10px;box-shadow:3px 3px 0 #0d0e12}
+@media (max-width:1099px){.pagechar{display:none}}
+.clscard .emb3d.chs{width:120px;height:144px;top:-40px;border-radius:0;filter:drop-shadow(0 16px 18px rgba(0,0,0,.35))}
+@media not ((hover:hover) and (pointer:fine) and (min-width:900px)){.clscard .emb3d.chs{display:block;position:absolute;right:10px;top:54px;width:74px;height:88px;pointer-events:none;filter:drop-shadow(0 10px 12px rgba(0,0,0,.35));z-index:2}}
+.lgsquad{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:flex-end;gap:0;pointer-events:none}
+.login .scene .lgsquad svg{width:170px!important;height:204px!important;flex:none;margin:0 -18px;filter:drop-shadow(0 18px 24px rgba(0,0,0,.55))}
+.login .scene .lgsquad svg:nth-child(2){width:220px!important;height:264px!important;z-index:1}
+.login .scene{position:relative}
+@media (max-width:860px){.lgsquad{display:none}}
+
 </style>
 
 </head>
@@ -1009,7 +1096,7 @@ header h1{font-size:24px;font-style:italic}
   <div class="ssec">Quản lý</div>
   <button class="sitem" data-pg="mgr" title="Quản lý học sinh"><svg class="i"><use href="#i-users"/></svg><span>Học sinh</span><em id="sCount" hidden></em></button>
   <button class="sitem" data-pg="prog" title="Tiến độ khóa học"><svg class="i"><use href="#i-chart"/></svg><span>Tiến độ</span></button>
-  <div class="mascot" aria-hidden="true" style="margin-top:auto"><svg viewBox="0 0 120 130"><use href="#mascot"/></svg><span class="bubble" id="mascotSay">Chúc thầy cô một ngày dạy thật vui!</span></div>
+  <div class="mascot" aria-hidden="true" style="margin-top:auto"><svg class="chp" id="mascotFace" viewBox="0 0 120 130"><use href="#mascot"/></svg><span class="bubble" id="mascotSay">Chúc thầy cô một ngày dạy thật vui!</span></div>
   <div class="sfoot" style="margin-top:0"><button class="sitem" id="sCollapse" title="Thu gọn / mở rộng thanh bên"><svg class="i"><use href="#i-sidebar"/></svg><span>Thu gọn</span></button></div>
 </nav>
 <nav class="tabbar" aria-label="Chức năng">
@@ -1049,7 +1136,7 @@ header h1{font-size:24px;font-style:italic}
   <div class="wrap">
     <div id="notice" class="note" hidden></div>
     <section class="card clscard" aria-label="Lớp đang điểm danh">
-      <svg class="emb3d" viewBox="0 0 120 130" aria-hidden="true"><use href="#mascot"/></svg>
+      <span class="emb3d chs" id="clsChar" aria-hidden="true"></span>
       <div class="clshead">
         <h2 id="clsTitle"></h2>
         <span class="status" id="saveStatus"></span>
@@ -2740,10 +2827,13 @@ document.querySelectorAll('#themeSeg button').forEach(b=>b.onclick=()=>{ THEME.s
 renderTheme();
 
 // ---- Ảnh đại diện bằng biểu tượng (lưu trong students/av_<tên đăng nhập>, đồng bộ mọi máy)
-const AV_ICONS=['🦉','🐱','🐶','🐼','🦊','🐯','🐨','🐰','🐧','🐢','🐬','🦋','🌻','🌸','🍀','⭐','☀️','🌙','🎓','📚','✏️','💻','🎨','⚽','🎵','🚀','☕'];
+const AV_ICONS=['ch:0','ch:1','ch:2','ch:3','ch:4','ch:5','ch:6','ch:7','ch:8','ch:9','ch:10','ch:11','🦉','🐱','🐶','🐼','🦊','🐯','🐨','🐰','🐧','🐢','🐬','🦋','🌻','🌸','🍀','⭐','☀️','🌙','🎓','📚','✏️','💻','🎨','⚽','🎵','🚀','☕'];
 const AV_COLORS=['#2563eb','#0891b2','#16a34a','#ca8a04','#ea580c','#dc2626','#db2777','#7c3aed','#475569'];
 function avOf(u){ return AVATARS[u]||{}; }
 function paintAv(el,user){ if(!el||!user) return; const a=avOf(user.u);
+  const ch=a.icon&&a.icon.startsWith('ch:')?IC3CH.get(+a.icon.slice(3)):null;
+  el.classList.toggle('chav',!!ch);
+  if(ch){ el.innerHTML=IC3CH.face(ch,'52 40 96 96'); el.classList.remove('emo'); el.style.background=a.color||ch.c; el.style.color='#fff'; return; }
   el.textContent=a.icon||initials(user.name); el.classList.toggle('emo',!!a.icon);
   el.style.background=a.color||''; if(a.color) el.style.color='#fff'; else el.style.color=''; }
 function refreshAvatars(){ if(!AUTH.me) return; const me=AUTH.me; paintAv($('sAv'),me); paintAv($('tAv'),me); paintAv($('accAv'),me);
@@ -2751,9 +2841,11 @@ function refreshAvatars(){ if(!AUTH.me) return; const me=AUTH.me; paintAv($('sAv
   if(!$('accPage').hidden) renderAvPick(); }
 let AV_DRAFT=null;
 function renderAvPick(){ const me=AUTH.me; if(!me) return; const a=AV_DRAFT||avOf(me.u);
-  paintAv($('avPrev'),me); const pv=$('avPrev'); pv.textContent=a.icon||initials(me.name); pv.classList.toggle('emo',!!a.icon); pv.style.background=a.color||'';
+  const pv=$('avPrev'); paintAv(pv,{...me,u:'\u0000'}); const pch=a.icon&&a.icon.startsWith('ch:')?IC3CH.get(+a.icon.slice(3)):null;
+  pv.classList.toggle('chav',!!pch); if(pch){ pv.innerHTML=IC3CH.face(pch,'52 40 96 96'); pv.classList.remove('emo'); } else { pv.textContent=a.icon||initials(me.name); pv.classList.toggle('emo',!!a.icon); } pv.style.background=a.color||(pch?pch.c:'');
   const g=$('avIcons'); g.innerHTML=`<button type="button" role="radio" class="txt" data-i="" title="Chữ viết tắt" aria-checked="${!a.icon}">${esc(initials(me.name))}</button>`
-    +AV_ICONS.map(ic=>`<button type="button" role="radio" data-i="${ic}" aria-checked="${a.icon===ic}">${ic}</button>`).join('');
+    +AV_ICONS.map(ic=>{ if(ic.startsWith('ch:')){ const c=IC3CH.get(+ic.slice(3)); return `<button type="button" role="radio" class="chb" style="--c:${c.c}" data-i="${ic}" title="${esc(c.n)}" aria-label="${esc(c.n)}" aria-checked="${a.icon===ic}">${IC3CH.face(c,'52 40 96 96')}</button>`; }
+    return `<button type="button" role="radio" data-i="${ic}" aria-checked="${a.icon===ic}">${ic}</button>`; }).join('');
   const c=$('avColors'); c.innerHTML=AV_COLORS.map(col=>`<button type="button" role="radio" data-c="${col}" style="background:${col}" title="Màu nền" aria-label="Màu ${col}" aria-checked="${(a.color||AV_COLORS[0])===col}"></button>`).join('');
   g.querySelectorAll('button').forEach(b=>b.onclick=()=>saveAv({icon:b.dataset.i,color:a.color||AV_COLORS[0]}));
   c.querySelectorAll('button').forEach(b=>b.onclick=()=>saveAv({icon:a.icon||'',color:b.dataset.c}));
@@ -2777,8 +2869,6 @@ $('avEdit').onclick=$('accAv').onclick=()=>toggleAv(); $('avClose').onclick=()=>
     i.style.animationDuration=(6+Math.random()*7)+'s'; i.style.animationDelay=(-Math.random()*20)+'s'; box.appendChild(i); }
   document.body.appendChild(box);
 }catch(e){}
-  const say=document.getElementById('mascotSay'); if(say){ const h=new Date().getHours();
-    say.textContent=h<11?'Buổi sáng. Vào trận!':h<14?'Hồi sức. Chiến tiếp!':h<18?'Buổi chiều. Không lùi bước!':'Đêm xuống. Nạp năng lượng.'; }
 })();
 
 // ---- 3D stage, oversized page word, pointer tilt on the class card
@@ -2800,6 +2890,25 @@ $('avEdit').onclick=$('accAv').onclick=()=>toggleAv(); $('avClose').onclick=()=>
     card.addEventListener('pointerleave',()=>{ card.style.transform=''; });
   }
 }catch(e){} })();
+
+// ---- squad in the main interface: hero of the day (sidebar), class guardian, page hero, login line-up
+(function(){ try{
+  const C=IC3CH, day=Math.floor((Date.now()+7*3600e3)/864e5);
+  const hero=C.get(day), mf=document.getElementById('mascotFace'), say=document.getElementById('mascotSay');
+  if(mf){ const s=document.createElement('span'); s.className='chp'; s.style.cssText=`display:block;width:62px;height:62px;border-radius:50%;overflow:hidden;flex:none;border:2px solid var(--accent);background:${hero.c};box-shadow:0 0 14px -2px ${hero.c}`; s.innerHTML=C.face(hero,'52 40 96 96'); mf.replaceWith(s); }
+  if(say){ say.innerHTML=''; const b=document.createElement('b'); b.textContent=hero.n; say.append(b, document.createTextNode(hero.q)); }
+  const hash=s=>[...String(s)].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);
+  const cc=document.getElementById('clsChar');
+  function upd(){ if(cc&&S.cls){ const ch=C.get(hash(S.cls)); cc.innerHTML=C.face(ch); cc.title=ch.n; } }
+  upd(); const _ra=window.renderAll; if(typeof renderAll==='function'){ window.renderAll=function(){ const r=_ra.apply(this,arguments); upd(); return r; }; }
+  setInterval(upd,1500);
+  const pc=document.createElement('div'); pc.className='pagechar'; pc.setAttribute('aria-hidden','true'); document.body.prepend(pc);
+  const map={attend:0,mgr:8,prog:2,acc:5};
+  const setPage=()=>{ const ch=C.get(map[document.body.dataset.page]??0); pc.innerHTML=C.face(ch)+`<span class="tag"></span>`; pc.querySelector('.tag').textContent=ch.n; };
+  setPage(); new MutationObserver(setPage).observe(document.body,{attributes:true,attributeFilter:['data-page']});
+  const sc=document.querySelector('.login .scene');
+  if(sc){ const g=document.createElement('div'); g.className='lgsquad'; g.setAttribute('aria-hidden','true'); g.innerHTML=[5,0,1].map(i=>C.face(C.get(i))).join(''); sc.appendChild(g); }
+}catch(e){ console.warn(e); } })();
 
 // ---- Sao lưu / nhập dữ liệu (quản trị)
 (function(){
