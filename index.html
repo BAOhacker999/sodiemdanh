@@ -841,6 +841,79 @@ body.collapsed .mascot .bubble{display:none}body.collapsed .mascot{justify-conte
 .lf input:focus{outline:2px solid #ffd21f;outline-offset:0;border-color:transparent}
 .lf > svg.i{color:#6b7290}.lrow input{accent-color:#e10f1f}
 @media (prefers-reduced-motion:reduce){.petals{display:none}}
+/* ===== Glass + 3D + oversized type layer (on top of the anime bá khí theme) ===== */
+:root[data-theme]{
+  --glass:rgba(255,255,255,.52); --glass-2:rgba(255,255,255,.38); --gline:rgba(255,255,255,.75);
+  --gshadow:0 20px 50px -20px rgba(23,40,120,.35),inset 0 1px 0 rgba(255,255,255,.8);
+  --sky:radial-gradient(40vw 40vw at 8% 12%,rgba(255,42,58,.45),transparent 60%),radial-gradient(45vw 45vw at 95% 15%,rgba(46,99,255,.5),transparent 60%),radial-gradient(40vw 40vw at 70% 100%,rgba(255,204,0,.55),transparent 60%),linear-gradient(160deg,#fdf1d6,#e3ebff);
+}
+:root[data-theme="dark"]{
+  --glass:rgba(20,22,34,.5); --glass-2:rgba(28,31,46,.42); --gline:rgba(255,255,255,.12);
+  --gshadow:0 24px 60px -20px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.08);
+  --sky:radial-gradient(40vw 40vw at 8% 12%,rgba(255,42,58,.32),transparent 60%),radial-gradient(45vw 45vw at 95% 15%,rgba(46,99,255,.38),transparent 60%),radial-gradient(40vw 40vw at 70% 105%,rgba(255,204,0,.18),transparent 60%),#05060a;
+}
+body{background:var(--sky) fixed}
+/* 3D stage behind everything */
+.stage3d{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;perspective:700px}
+.stage3d .floor{position:absolute;left:-50%;right:-50%;bottom:-10vh;height:70vh;transform-origin:50% 100%;transform:rotateX(76deg);
+  background-image:linear-gradient(rgba(255,42,58,.55) 2px,transparent 2px),linear-gradient(90deg,rgba(46,99,255,.5) 2px,transparent 2px);background-size:70px 70px;
+  -webkit-mask-image:linear-gradient(to top,#000 10%,transparent 85%);mask-image:linear-gradient(to top,#000 10%,transparent 85%);animation:floor 3s linear infinite;opacity:.55}
+:root[data-theme]:not([data-theme="dark"]) .stage3d .floor{opacity:.3}
+@keyframes floor{to{background-position:0 70px}}
+.stage3d .obj{position:absolute;transform-style:preserve-3d;animation:spin 18s linear infinite}
+.stage3d .cube{width:110px;height:110px}
+.stage3d .cube i{position:absolute;inset:0;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.08);backdrop-filter:blur(2px)}
+.stage3d .cube i:nth-child(1){transform:translateZ(55px)}.stage3d .cube i:nth-child(2){transform:rotateY(180deg) translateZ(55px)}
+.stage3d .cube i:nth-child(3){transform:rotateY(90deg) translateZ(55px)}.stage3d .cube i:nth-child(4){transform:rotateY(-90deg) translateZ(55px)}
+.stage3d .cube i:nth-child(5){transform:rotateX(90deg) translateZ(55px)}.stage3d .cube i:nth-child(6){transform:rotateX(-90deg) translateZ(55px)}
+.stage3d .ring{width:180px;height:180px;border-radius:50%;border:10px solid rgba(255,204,0,.55);box-shadow:0 0 40px rgba(255,204,0,.35)}
+.stage3d .tri{width:0;height:0;border-left:60px solid transparent;border-right:60px solid transparent;border-bottom:104px solid rgba(255,42,58,.45)}
+@keyframes spin{from{transform:rotateX(20deg) rotateY(0) rotateZ(10deg)}to{transform:rotateX(20deg) rotateY(360deg) rotateZ(10deg)}}
+/* oversized outlined word for the current page */
+.bigword{position:fixed;left:-2vw;bottom:-4vw;z-index:0;pointer-events:none;font-family:var(--head);font-weight:700;font-style:italic;text-transform:uppercase;white-space:nowrap;
+  font-size:clamp(90px,17vw,300px);line-height:.85;color:transparent;-webkit-text-stroke:2px rgba(17,18,22,.13);letter-spacing:-.01em}
+:root[data-theme="dark"] .bigword{-webkit-text-stroke:2px rgba(255,255,255,.08)}
+@media(min-width:900px){.bigword{left:calc(var(--sw) - 1vw)}}
+header,main,.mgr,.accp,.side,.tabbar{position:relative;z-index:1}
+.side,.tabbar{position:fixed}
+.mgr .wrap,.accp .wrap{position:relative;z-index:1}
+/* glass panels (thin bright edge + soft glow, keeping a red edge accent) */
+.hcard,.card,.mstats>div,.pcard,ol.roster,ol.mlist,ol.plist{background:var(--glass)!important;backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);
+  border:1.5px solid var(--gline)!important;border-radius:18px!important;box-shadow:var(--gshadow),4px 4px 0 rgba(225,15,31,.85)!important}
+:root[data-theme="dark"] .hcard,:root[data-theme="dark"] .card,:root[data-theme="dark"] ol.roster{box-shadow:var(--gshadow),0 0 0 1px rgba(255,42,58,.18),0 0 30px -10px rgba(255,42,58,.45)!important}
+.mgrhead,.who{border-radius:18px!important}
+.st{background:var(--glass-2)!important;border:1.5px solid var(--gline)!important;border-radius:14px!important;backdrop-filter:blur(8px)}
+.st.c{background:linear-gradient(135deg,rgba(15,157,88,.22),var(--glass-2))!important}.st.p{background:linear-gradient(135deg,rgba(255,122,47,.25),var(--glass-2))!important}
+.row{background:transparent}.row.P{background:rgba(255,122,47,.16)}
+.search,.exrow select,.exrow input,.fnbox,.medit input,.medit select,.seg,.day,.cls:not(.sel),.btn:not(.primary):not(.xl),.chip{background:var(--glass-2)!important;backdrop-filter:blur(8px);border-color:var(--gline)!important}
+:root[data-theme]:not([data-theme="dark"]) .day,:root[data-theme]:not([data-theme="dark"]) .cls:not(.sel),:root[data-theme]:not([data-theme="dark"]) .btn:not(.primary):not(.xl),:root[data-theme]:not([data-theme="dark"]) .seg,:root[data-theme]:not([data-theme="dark"]) .search{border-color:rgba(17,18,22,.35)!important}
+.wkgrp{background:var(--glass-2)!important;border-color:var(--gline)!important;border-radius:16px!important}
+.wkgrp.cur{background:rgba(255,204,0,.28)!important;border-color:rgba(255,204,0,.9)!important}
+.side{background:rgba(9,10,15,.72)!important;backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%)}
+.tabbar{background:rgba(9,10,15,.78)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.mrow.mh,.prow.ph{background:rgba(13,14,18,.85)!important;backdrop-filter:blur(10px)}
+.mgrp{backdrop-filter:blur(10px)}
+/* bold oversized type */
+header h1{font-size:24px;font-style:italic}
+@media (max-width:520px){header h1{font-size:17px}header .mark{display:none}}
+#clsTitle .cn{font-size:clamp(40px,6.2vw,82px);line-height:.9;letter-spacing:-.01em;background:linear-gradient(100deg,var(--fg) 0 55%,var(--accent) 55%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.st b{font-size:clamp(34px,4.4vw,56px);font-family:var(--head);line-height:1}
+.mgrhead h2{font-size:clamp(30px,4.6vw,58px)!important;line-height:.95}
+.mstats b{font-size:clamp(26px,3vw,40px)}
+.pcard .pct{font-size:clamp(22px,2.6vw,32px)}
+.who b{font-size:clamp(24px,3vw,36px);font-style:italic}
+.lbrand b{font-size:34px}
+/* 3D hero: class card tilts toward the pointer, emblem floats in depth */
+@media (hover:hover) and (pointer:fine) and (min-width:900px){
+  main .wrap{perspective:1400px}
+  .clscard{transform-style:preserve-3d;transition:transform .25s ease-out}
+  .clscard .emb3d{position:absolute;right:190px;top:-18px;width:96px;height:104px;transform:translateZ(60px);filter:drop-shadow(0 14px 18px rgba(0,0,0,.35)) drop-shadow(0 0 14px rgba(255,42,58,.55));animation:hover3d 4s ease-in-out infinite;pointer-events:none}
+}
+.emb3d{display:none}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){.emb3d{display:block}}
+@keyframes hover3d{50%{transform:translateZ(60px) translateY(-8px) rotateY(18deg)}}
+@media (prefers-reduced-motion:reduce){.stage3d .floor,.stage3d .obj,.emb3d{animation:none!important}}
+@media (max-width:600px){.stage3d .obj{display:none}}
 </style>
 
 </head>
@@ -976,6 +1049,7 @@ body.collapsed .mascot .bubble{display:none}body.collapsed .mascot{justify-conte
   <div class="wrap">
     <div id="notice" class="note" hidden></div>
     <section class="card clscard" aria-label="Lớp đang điểm danh">
+      <svg class="emb3d" viewBox="0 0 120 130" aria-hidden="true"><use href="#mascot"/></svg>
       <div class="clshead">
         <h2 id="clsTitle"></h2>
         <span class="status" id="saveStatus"></span>
@@ -2706,6 +2780,26 @@ $('avEdit').onclick=$('accAv').onclick=()=>toggleAv(); $('avClose').onclick=()=>
   const say=document.getElementById('mascotSay'); if(say){ const h=new Date().getHours();
     say.textContent=h<11?'Buổi sáng. Vào trận!':h<14?'Hồi sức. Chiến tiếp!':h<18?'Buổi chiều. Không lùi bước!':'Đêm xuống. Nạp năng lượng.'; }
 })();
+
+// ---- 3D stage, oversized page word, pointer tilt on the class card
+(function(){ try{
+  const st=document.createElement('div'); st.className='stage3d'; st.setAttribute('aria-hidden','true');
+  st.innerHTML='<div class="floor"></div>'
+   +'<div class="obj cube" style="left:72%;top:16%"><i></i><i></i><i></i><i></i><i></i><i></i></div>'
+   +'<div class="obj ring" style="left:30%;top:58%;animation-duration:24s"></div>'
+   +'<div class="obj tri" style="left:86%;top:62%;animation-duration:14s;animation-direction:reverse"></div>';
+  document.body.prepend(st);
+  const w=document.createElement('div'); w.className='bigword'; w.setAttribute('aria-hidden','true'); document.body.prepend(w);
+  const words={attend:'Điểm danh',mgr:'Học sinh',prog:'Tiến độ',acc:'Tài khoản'};
+  const upd=()=>{ w.textContent=words[document.body.dataset.page]||'IC3'; };
+  upd(); new MutationObserver(upd).observe(document.body,{attributes:true,attributeFilter:['data-page']});
+  const card=document.querySelector('.clscard');
+  if(card&&matchMedia('(hover:hover) and (pointer:fine) and (min-width:900px)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    card.addEventListener('pointermove',e=>{ const r=card.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+      card.style.transform=`rotateY(${x*5}deg) rotateX(${-y*5}deg)`; });
+    card.addEventListener('pointerleave',()=>{ card.style.transform=''; });
+  }
+}catch(e){} })();
 
 // ---- Sao lưu / nhập dữ liệu (quản trị)
 (function(){
