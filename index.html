@@ -950,12 +950,21 @@ h2,h3,.mgrhead h2,.who b,.mstats b,.pcard b,.pcard .pct{font-family:var(--font);
   .hcard{grid-template-columns:auto minmax(0,1fr) auto auto!important;grid-template-areas:"brand days cls month"!important;row-gap:0!important}
   .hcard .classes{padding:0 0 0 14px!important;border-top:0!important;border-left:1px solid var(--pline);flex-wrap:nowrap!important;gap:6px!important;max-width:min(26vw,320px)}
   .hcard .month{padding:0}.hcard .month .icon{width:30px}.hcard .mlabel{font-size:14px;min-width:0;padding:0 2px}
-  .hcard .dscroll{display:none}
+  .hcard .dscroll{width:26px;height:26px;min-width:26px}
+  .hcard .daysbar{gap:2px}
   .hcard{column-gap:14px!important}
   .hcard .classes .clsrow{flex:0 1 auto!important;flex-wrap:wrap;gap:6px;max-width:100%}
   .hcard .cls{height:32px;padding:0 10px}
   .hcard .cls.toggle{font-size:12.5px;padding:0 8px}
   header h1{font-size:18px}
+}
+/* small screens: classes in one swipeable row */
+@media (max-width:1099px){
+  .hcard .classes{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;justify-items:initial}
+  .hcard .classes::-webkit-scrollbar{display:none}
+  .hcard .classes .clsrow{flex-wrap:nowrap}
+  .hcard .classes>*,.hcard .cls{flex:none}
+  .hcard .cls{height:34px;padding:0 12px}
 }
 /* compact layout */
 .card.clscard{padding:14px 20px!important;padding-right:min(26%,250px)!important}
