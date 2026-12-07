@@ -994,6 +994,35 @@ ol.roster .row{min-height:48px;padding:5px 16px}
 #clsTitle .cn{flex:0 1 auto!important;font-size:28px!important}.clscard .clshead{margin-bottom:4px}
 .tpanel .btn{flex:1 1 calc(50% - 10px);justify-content:center;height:34px;padding:0 8px;font-size:13px}.tpanel .hint{display:none}
 .day{height:auto}.hcard{padding:10px 12px}}
+/* ===== one function bar (desktop only): class + stats + tools in a single strip ===== */
+@media (min-width:1100px){
+.card.clscard{display:flex!important;flex-wrap:wrap;align-items:center;gap:10px 14px!important;padding:10px 14px!important;border-radius:18px}
+.clscard .hero-art,.clscard .meter{display:none!important}
+.clscard .clshead{margin:0!important;flex:0 0 auto;display:flex;align-items:center;gap:10px}
+#clsTitle{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin:0}
+#clsTitle .cn{font-size:26px!important;line-height:1.1;padding:0!important;flex:none!important;white-space:nowrap}
+#clsTitle .pill{padding:3px 10px!important;font-size:12.5px!important;white-space:nowrap}
+.clscard .status{font-size:12px;white-space:nowrap}
+.clscard .stats{display:flex!important;flex:0 0 auto;gap:6px!important;margin:0}
+.clscard .st{min-height:0!important;padding:4px 10px!important;gap:6px!important;border-radius:999px!important;flex-direction:row!important;align-items:center!important;white-space:nowrap}
+.clscard .st>div,.clscard .st .sthead>div{display:flex;align-items:baseline;gap:6px}
+.clscard .st .sthead{display:flex;align-items:center;gap:6px}
+.clscard .st svg.i{width:18px!important;height:18px!important;display:block!important}
+.clscard .st .lb{font-size:12px}
+.clscard .st b{font-size:18px!important;line-height:1.2!important}
+.clscard .st.p .absn{display:none}
+.clscard .st.r{border:0!important;background:rgba(255,255,255,.16)!important;padding:4px 10px!important;border-radius:999px!important}
+.clscard .st.r .ring{width:20px!important;height:20px!important;display:block!important}
+.clscard .tpanel{flex:1 1 420px;min-width:0;margin:0;padding:0;background:transparent!important;border:0;box-shadow:none;display:block}
+.clscard .tpanel .top2{flex-wrap:nowrap;gap:6px}
+.clscard .tpanel .acts{flex-wrap:nowrap;gap:6px}
+.clscard .tpanel .btn{height:34px;padding:0 11px;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.clscard .tpanel .searchbox{flex:1 1 160px;min-width:120px}
+.clscard .tpanel .search{height:34px}
+.clscard .tpanel .hint{display:none}
+.rhead{margin-top:10px}
+}
+@media (min-width:1100px) and (max-width:1400px){.clscard .tpanel .btn{padding:0 9px;font-size:12.5px}}
 .chav{overflow:hidden;padding:0!important}.chav svg{width:100%;height:100%;display:block}
 .avgrid button.chb{padding:0;overflow:hidden;background:var(--c)!important}.avgrid button.chb svg{width:100%;height:100%;display:block}
 main,.mgr,.accp{position:relative;z-index:1}header{z-index:5}.side,.tabbar{position:fixed;z-index:30}
@@ -2931,7 +2960,9 @@ $('avEdit').onclick=$('accAv').onclick=()=>toggleAv(); $('avClose').onclick=()=>
   const row=document.createElement('div'); row.className='top2';
   const acts=card.querySelector('.acts'), sb=card.querySelector('.searchbox'), hint=card.querySelector('.legend.hint');
   if(acts) row.appendChild(acts); if(sb) row.appendChild(sb); tp.appendChild(row); if(hint) tp.appendChild(hint);
-  card.after(tp);
+  const mq=matchMedia('(min-width:1100px)'); const place=()=>{ if(mq.matches) card.appendChild(tp); else card.after(tp); };
+  place(); mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place);
+  if(hint){ const q=tp.querySelector('.search'); if(q) q.title=hint.textContent.trim(); }
   const sc=document.getElementById('scroller'), rh=document.querySelector('.rhead'), ro=document.getElementById('roster');
   if(rh&&ro&&rh.parentElement!==ro.parentElement) ro.before(rh);
 }catch(e){ console.warn(e); } })();
