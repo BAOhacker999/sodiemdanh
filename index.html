@@ -945,6 +945,18 @@ h2,h3,.mgrhead h2,.who b,.mstats b,.pcard b,.pcard .pct{font-family:var(--font);
 .lbrand .mark{background:#fff!important;border:1px solid #d6e2fb!important;--logo-ink:#0b1f4d;--logo-check:#2f6fed}
 .lf input{background:#f5f8ff;border:1.5px solid #d6e2fb;color:#0b1f4d;border-radius:12px}.lf input:focus{outline:2px solid #2f6fed}
 .lcard .lmascot{display:none}
+/* one-row header: title | weeks | classes | month */
+@media (min-width:1100px){
+  .hcard{grid-template-columns:auto minmax(0,1fr) auto auto!important;grid-template-areas:"brand days cls month"!important;row-gap:0!important}
+  .hcard .classes{padding:0 0 0 14px!important;border-top:0!important;border-left:1px solid var(--pline);flex-wrap:nowrap!important;gap:6px!important;max-width:min(26vw,320px)}
+  .hcard .month{padding:0}.hcard .month .icon{width:30px}.hcard .mlabel{font-size:14px;min-width:0;padding:0 2px}
+  .hcard .dscroll{display:none}
+  .hcard{column-gap:14px!important}
+  .hcard .classes .clsrow{flex:0 1 auto!important;flex-wrap:wrap;gap:6px;max-width:100%}
+  .hcard .cls{height:32px;padding:0 10px}
+  .hcard .cls.toggle{font-size:12.5px;padding:0 8px}
+  header h1{font-size:18px}
+}
 /* compact layout */
 .card.clscard{padding:14px 20px!important;padding-right:min(26%,250px)!important}
 .clscard .hero-art{width:min(24%,230px);right:8px}
